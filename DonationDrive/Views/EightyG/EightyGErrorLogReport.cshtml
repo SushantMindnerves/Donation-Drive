@@ -1,0 +1,103 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<EightyGErrorLogModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "ErrorLog";
+}
+<style>
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+</style>
+<div class="card-body">
+    <div class="row">
+        <div class="col-lg-11"></div>
+            <div class="col-lg-1">
+                <div class="form-group">
+                    <a href="@Url.Action("Export80GErroLogReport","EightyG")" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%)" class="btn btn-right"> <i style="color:white; font-size:14px" class="fa fa-download" title="Error Log"> Error Log</i></a>
+                </div>
+            </div>
+        </div>
+
+        <table id="tbl80GErrorLog" class="display" cellspacing="0" border="1">
+            <thead>
+                <tr>
+                    <th>Employee Id</th>
+                    <th>File Name</th>
+                    <th>Error Message</th>
+                    <th>Uploaded On</th>
+                    <th style="width:100px"> Resolved  </th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                <tr>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td>@item.FileName</td>
+                    <td>@item.Subject</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MM-yyyy"))</td>
+                    <td class="centertd">
+                        @*<a href="@Url.Action("ResolvedError","EightyG", new { EmpCode = item.EmpCode })" class="btn btn-sm btn-info grid-btn btn-view"><i></i> Resolved</a>*@
+                        <button type=" button" class=" btn btn-sm btn-info grid-btn btn-view" onclick="OKClick(@item.EmpCode)">Resolved</button>
+                    </td>
+                </tr>
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+
+
+
+
+<script type="text/javascript">
+
+    $('#tbl80GErrorLog').DataTable();
+
+    function OKClick(EmpCode) {
+        debugger;
+         $.ajax({
+                    json: 'Post',
+                    url: "@Url.Action("ResolvedError", "EightyG")",
+                    datatype: "json",
+             data: { EmpCode: EmpCode  },
+                    async: false,
+                     success: function (response)
+                     {
+                         console.log("Test123", response)
+                         if (response == 1) {
+                             toastr.success("Resolved Succesfully.!!.", "80G Error Log");
+
+                             //Bind Data Updated
+                             $.ajax({
+                                 json: 'Get',
+                                 url: "@Url.Action("GetEightyGLogReport", "EightyG")",
+                                 datatype: "json",
+                                 data: {},
+                                 async: true,
+                                 success: function (data) {
+                                     $("#lstErrorLog").html(data);
+                                 }
+                             });
+                         }
+                         else {
+                             toastr.error("Try Again", "80G Error Log");
+                         }
+                        
+                     
+                    }
+                });
+        
+    }
+
+</script>
+

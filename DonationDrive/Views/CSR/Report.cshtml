@@ -1,0 +1,180 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<DonateRptModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = " Donate Report";
+}
+<style>
+
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+</style>
+
+
+<script src="~/Scripts/moment.js"></script>
+@*<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px;">
+    <a href="@System.Configuration.ConfigurationManager.AppSettings["Home"].ToString()" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+</div>*@
+
+<div style="margin-right:10px;">
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#CSRReport" aria-expanded="true" aria-controls="CSRReport">
+            <span class="heading">Donate Report</span>            
+        </div>
+        <div id="CSRReport" class="collapsed show">
+            <div class="card-body">
+                <div>
+                    @using (Html.BeginForm("Report", "CSR", FormMethod.Get))
+                    {
+                        <div class="row">
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    @Html.Label("Survey Name ")
+                                    <div class="input-group">
+                                        @Html.DropDownList("SurveyId", new SelectList(ViewBag.SurveyList, "SurveyId", "SurveyName"), "Select Survey", new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    @Html.Label("DeclarationType")
+                                    <div class="input-group">
+                                        @Html.DropDownList("DeclarationType", new SelectList(ViewBag.DeclarationTypeList, "DeclarationType", "DeclarationType"), "Select DeclarationType", new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-1">
+                                <div class="form-group" style="margin-top:25px;">
+                                    <button type="button" class="btn btn-default" id="btnsearch" data-toggle="tooltip" title="Search Report" onclick="SearchSurveryReport();" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);color: white;"><i class="fa fa-search" style="font-size:20px;"></i></button>
+                                </div>
+                            </div>
+                            @*<div class="col-lg-3"></div>*@
+                            <div class="col-lg-1">
+                                <div class="form-group" style="margin-top:25px;">
+                                    <button type="submit" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);" class="btn btn-right" id="exportToExcel" formaction='@Url.Action("ExportDonateListReport","CSR")' data-toggle="tooltip" title="Generate Excel Report"><i style="color:white; font-size:14px" class="fa fa-download">   Download Excel</i></button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-body">
+                    <table id="tblDonateListSurveyWise" class="display" cellspacing="0" border="1">
+                        <thead>
+                            <tr>
+                                <th>Emp Code</th>
+                                <th>Emp Domain</th>
+                                <th>Emp Name</th>
+                                <th>Emp Email</th>
+                                <th>Donate Amount</th>
+                                <th>Survey Name</th>
+                                <th>Survey Date</th>
+                                <th>Declaration Type</th>
+                                <th>Target Amount</th>
+                                <th>Collected Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                            <tr>
+                                <td class="centertd">@item.EmpCode</td>
+                                <td class="centertd">@item.EmpDomain</td>
+                                <td>@item.EmpName</td>
+                                <td>@item.EmpEmail</td>
+                                <td class="centertd">@item.DonateAmount</td>
+                                <td>@item.SurveyName</td>
+                                <td class="centertd">@item.SurveyDate</td>
+                                <td class="centertd">@item.DeclarationType</td>
+                                <td class="centertd">@item.TargetAmount</td>
+                                <td class="centertd">@item.CollectedAmount</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@Scripts.Render("~/bundles/jquery")
+<script>
+            $(document).ready(function () {
+                $("#tblDonateListSurveyWise").DataTable();
+
+            });
+
+	SearchSurveryReport = function () {
+        if (validate()) {
+            debugger;
+			var SurveyId = $("#SurveyId").val();
+		var DeclarationType = $("#DeclarationType").val();
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("ReportBySurveyId", "CSR")",
+                datatype: "json",
+				data: { SurveyId, DeclarationType },
+                async: true,
+                success: function (data) {
+                    myJsonData = data;
+                    populateDataTable(myJsonData);
+                }
+                });
+
+                function populateDataTable(data) {
+                    $('#tblDonateListSurveyWise').DataTable().clear().draw();
+                    var length = Object.keys(data).length;
+                    if (length > 0) {
+                        for (var i = 0; i < length; i++) {
+
+                        $('#tblDonateListSurveyWise').dataTable().fnAddData([
+                            data[i].EmpCode,
+                            data[i].EmpDomain,
+                            data[i].EmpName,
+                            data[i].EmpEmail,
+                            data[i].DonateAmount,
+							data[i].SurveyName,
+                            data[i].SurveyDate,
+							data[i].DeclarationType,
+                            data[i].TargetAmount,
+                            data[i].CollectedAmount
+                        ]);
+                    }
+                }
+             }
+		}
+	};
+
+	validate = function(){
+		//if ($("#SurveyId").val() == '') {
+		//	toastr.warning("Select valid survery name", "Survey Report");
+		//	$("#SurveyId").focus();
+		//	return false;
+		//}
+		//if ($("#DonationType").val() == '') {
+		//	toastr.warning("Select valid donation type", "Survey Report");
+		//	$("#DonationType").focus();
+		//	return false;
+		//}
+		return true;
+	};
+
+	$("#SurveyId").change(function ()
+	{
+
+
+	});
+	$("#DeclarationType").change(function () {
+
+
+	});
+
+
+</script>
+

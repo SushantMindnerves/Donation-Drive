@@ -1,0 +1,138 @@
+﻿@using System.Web.Optimization
+@using DonationDrive.Models
+@model SurveyModel
+@{
+    ViewBag.Title = "CreateSurvey";
+}
+<style>
+    .CheckBoxStatus {
+        width: 36px;
+        height: 20px;
+    }
+</style>
+
+@*<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px;">
+    <a href="@Url.Action("Index","SurveyMST")" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+</div>*@
+
+
+<div style="margin-right:10px;">
+    <div class="card">
+        <div class="card-header">
+            <span class="heading">Additional of new survey</span>           
+        </div>
+
+        <div class="card-body">
+            @using (Html.BeginForm("CreateSurvey", "SurveyMST", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", role = "form", @id = "form" }))
+            {
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            @Html.Label("Survey Name ") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.SurveyName, new { @class = "form-control", @placeholder = "Enter Survey Name", @autocomplete = "off" })
+                            @Html.HiddenFor(m => m.SurveyId)
+
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            @Html.Label("Target Amount ")<label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.TargetAmount, new { @class = "form-control", @placeholder = "Enter Target Amount", @autocomplete = "off", Type = "Number" })
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Active")<br />
+                            @Html.CheckBoxFor(m => m.IsActive, new { @checked = true, @class = "CheckBoxStatus" })
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Regular")<br />
+                            @Html.CheckBoxFor(m => m.DonationType, new { @class = "CheckBoxStatus" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            @Html.Label("Survey Description")<label class="MandatoryAsterick">*</label>
+                            @Html.TextAreaFor(m => m.SurveyDescription, new { @class = "form-control", @placeholder = "Enter Survey Description", @style = "resize:none", @autocomplete = "off" })
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group text-right">
+                            <button id="btnSubmit" type="submit" class="btn btn-right btn-success"><i class="fa fa-save"></i> @(Model.SurveyId == 0 ? "Submit" : "Update" )</button>
+                            <a href="javascript:void(0)" id="btnReset" class="btn btn-info" style="display:@(Model.SurveyId==0?"bloack":"none")"><i class="fa fa-recycle"></i> Reset</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@Scripts.Render("~/bundles/jquery")
+<script>
+    $(document).ready(function () {
+
+        if ($('#SurveyId').val() != undefined && $('#SurveyId').val() == '0') {
+            $('#IsActive').prop('checked', true);
+        }
+        if ($('#IsActive:checked').val() == true || $('#IsActive:checked').val() == undefined) {
+            $("label[for = Active]").text("Deactive");
+
+        }
+        else {
+            $("label[for = Active]").text("Active");
+        }
+
+        $('#IsActive').change(function () {
+            if ($('#IsActive:checked').val() == true || $('#IsActive:checked').val() == undefined) {
+                $("label[for = Active]").text("Deactive");
+
+            } else {
+                $("label[for = Active]").text("Active");
+            }
+        });
+
+        $("#form").submit(function (e) {
+            if ($("#SurveyName").val() == "") {
+                toastr.warning("Survey Name is Required", "DonationDrive");
+                return false;
+            }
+            if ($("#SurveyDescription").val() == "") {
+                toastr.warning("Survey Description is Required", "DonationDrive");
+                return false;
+            }
+            if ($("#TargetAmount").val() == "" || $("#TargetAmount").val() == "0") {
+                toastr.warning("Target Amount is required", "DonationDrive");
+                return false;
+            }
+            if ($("#IsActive").val() == "") {
+                toastr.warning("Please Select Status", "DonationDrive");
+                return false;
+            }
+        });
+
+        $("#btnReset").click(function () {
+            $("#SurveyName").val("");
+            $("#TargetAmount").val("0");
+            $("#SurveyDescription").val("");
+
+            if ($('#IsActive:checked').val() == true || $('#IsActive:checked').val() == undefined) {
+
+                $("label[for = Active]").text("Active");
+                $('#IsActive').prop('checked', true);
+            }
+            else {
+                $("label[for = Active]").text("Deactive");
+                $('#IsActive').prop('checked', false);
+            }
+
+        });
+    })
+
+</script>

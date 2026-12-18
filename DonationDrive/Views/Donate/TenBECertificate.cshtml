@@ -1,0 +1,75 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<TenBEModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "Home";
+
+}
+<div class="card-body">
+    <table id="tbl10BECerificateList" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th class="tdAlign text-center" style="min-width:5px !important;max-width:5px !important;"><input type="checkbox" class="IsSelectall" /></th>
+                <th>Certificate Name</th>
+                <th>Download</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+            <tr>
+                <td align="center" style="min-width:5px !important;max-width:5px !important;" class="text-center"><input type="checkbox" id="chkdocumentIds" name="chkdocumentIds[]" class="chkdocumentIds" value="@item.Id" /></td>
+                <td style="width:550px">@item.FileName</td>
+                <td><a href="@Url.Action("Download10BEFile", "Donate", new { FilePath = item.FilePath, FileName = item.FileName })" data-toggle="tooltip" title="Download"><i class="fa fa-download text-info"></i></a></td>
+                @*@if (@item.UUID == "")
+        {
+            <td><a href="@Url.Action("Download80GFile", "Donate", new { FilePath = item.FilePath, FileName = item.FileName })" data-toggle="tooltip" title="Download"><i class="fa fa-download text-info"></i></a></td>
+        }
+        else
+        {
+            <td><a href="@Url.Action("Download80GFile_UUID", "Donate", new { UUID = item.UUID })" data-toggle="tooltip" title="Download"><i class="fa fa-download text-info"></i></a></td>
+        }*@
+            </tr>
+            }
+        </tbody>
+    </table><br>
+    <div class="row">
+        <div class="col-md-8"></div>
+        <div class="col-md-4">
+            <input type="submit" class="btn btn-default" id="btnDownload" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);color: white;" value="Download Selected file as ZIP" />
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $('#tbl10BECerificateList').DataTable();
+    document.getElementById("btnDownload").disabled = true;
+
+
+    $(document).on('change', '[type=checkbox]', function (e) {
+        if ($('[name="chkdocumentIds[]"]:checked').length > 0) {
+            $('#btnDownload').removeAttr("disabled");
+        }
+        else {
+            $('#btnDownload').attr("disabled", "disabled");
+        }
+    });
+
+    //------------ check all table check box when select all checkbox --------------
+    $(document).on('click', '.IsSelectall', function (e)
+    {
+        $('input:checkbox').not(this).prop('checked', this.checked);
+
+        if ($("#btnDownload").attr("disabled"))
+            $('#btnDownload').removeAttr("disabled");
+        else
+            $('#btnDownload').attr("disabled", "disabled");
+    });
+
+</script>
+
+
+
+

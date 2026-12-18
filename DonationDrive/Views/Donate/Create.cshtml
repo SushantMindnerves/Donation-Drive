@@ -1,0 +1,855 @@
+﻿@using System.Web.Optimization
+@using DonationDrive.Models
+@model DonateModel
+@{
+    ViewBag.Title = "Create Donate";
+}
+
+<style>
+
+    #NameOfBdayCause {
+        width: 86% !important;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        margin-left: 7px;
+    }
+
+    #idBirthdayCelebrateDiv .dataTables_filter {
+        display: none;
+    }
+
+    .radiostatus {
+        width: 15px;
+        height: 15px;
+    }
+
+    /*//New*/
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+
+        .switch input {
+            display: none;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 1px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+        }
+
+    /* include generated hidden field here */
+    input[type="checkbox"]:checked + input[type="hidden"] + .slider,
+    input[type="checkbox"]:checked + .slider {
+        background-color: #2196F3;
+    }
+
+    /* include generated hidden field here */
+    input[type="checkbox"]:focus + input[type="hidden"] + .slider,
+    input[type="checkbox"]:focus + .slider {
+        box-shadow: 0 0 1px #2196F3;
+    }
+
+    /* include generated hidden field here */
+    input[type="checkbox"]:checked + input[type="hidden"] + .slider:before,
+    input[type="checkbox"]:checked + .slider:before {
+        transform: translateX(26px);
+    }
+
+    /* Rounded sliders */
+    .slider.round {
+        border-radius: 34px;
+    }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+    .form-select {
+        display: block;
+        width: 100%;
+        padding: .375rem 2.25rem .375rem .75rem;
+        -moz-padding-start: calc(0.75rem - 3px);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-image: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e);
+        background-repeat: no-repeat;
+        background-position: right .75rem center;
+        background-size: 16px 12px;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+</style>
+
+
+<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px; display:none">
+    <a href="@Url.Action("Index","Donate")" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+</div>
+
+<div style="margin-right:10px;">
+    <div class="card">
+        <div class="card-header">
+            <span class="heading">Donation</span>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Donate", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", role = "form", @id = "form" }))
+            {
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Employee Code / Domain Id")
+                            @Html.TextBoxFor(m => m.EmpCode, new { @class = "form-control", @placeholder = "Enter Employee Code", @autocomplete = "off", @readonly = "true" })
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Employee Name ")
+                            @Html.TextBoxFor(m => m.EmpName, new { @class = "form-control", @placeholder = "Enter Employee Name", @autocomplete = "off", @readonly = "true" })
+                            @Html.HiddenFor(m => m.DonateId)
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Financial Year ") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.FinancialYear, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })
+                            @Html.ValidationMessageFor(model => model.FinancialYear, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    @*@if (Model.TotalDonatedAmount != "0")
+                        {*@
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Total Amount Donated ")
+                            @Html.TextBoxFor(m => m.TotalDonatedAmount, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })
+                        </div>
+                    </div>
+                    @*}*@
+
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Survey Name ") <label class="MandatoryAsterick">*</label>
+                            @Html.DropDownListFor(m => m.SurveyId, new SelectList(ViewBag.SurveyList, "SurveyId", "SurveyName"), "Select Survey", new { @class = "form-control" })
+                            @Html.HiddenFor(m => m.SurveyName)
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Target Amount")
+                            @Html.TextBoxFor(m => m.TargetAmount, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            @Html.Label("Total Collected Amount")
+                            @Html.TextBoxFor(m => m.CollectedAmount, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            @Html.Label("Survey Description ")
+                            @Html.TextAreaFor(m => m.SurveyDescription, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })
+                        </div>
+                    </div>
+                </div>
+
+                <div id="idBirthdayCelebrateDiv">
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                @Html.Label("I am donating in the name of")
+                                @Html.TextBoxFor(m => m.NameOfBdayCause, new { @autocomplete = "off" })
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                @Html.Label("Birthday Month")
+                                @Html.DropDownList("BirthdayMonth", new SelectList(ViewBag.ListMonth, "Month", "Month", "2024-2025"), "--Select Month--", new { @class = "form-control" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                <table id="tblBdayCauseList" class="display" cellspacing="0" border="1">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr.No</th>
+                                            <th style="width:450px">Cause</th>
+                                            <th>Amount</th>
+                                            <th style="width:100px">No. of sets</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @{
+                                            int iCount = 0;
+                                            foreach (var item in Model.lstBdayCause)
+                                            {
+                                                <tr>
+                                                    <td>@Html.TextBoxFor(m => m.lstBdayCause[iCount].SrNo, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })</td>
+                                                    <td>@Html.TextBoxFor(m => m.lstBdayCause[iCount].Cause, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })</td>
+                                                    <td>@Html.TextBoxFor(m => m.lstBdayCause[iCount].BdayDonateAmount, new { @class = "form-control", type = "number", @autocomplete = "off", @onchange = "OnChangCauseAmt();" })</td>
+                                                    <td>@Html.TextBoxFor(m => m.lstBdayCause[iCount].NoOfSet, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })</td>
+                                                </tr>
+                                                iCount++;
+                                            }
+
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td></td>
+                                            <td style="text-align: right;">Total Rs..</td>
+                                            <td>
+                                                <input class="form-control" id="TotalAmtBdayCause" name="TotalAmtBdayCause" type="text" value="" disabled />
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div><br />
+
+                <div id="idAddaptionDiv">
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                @Html.Label("I am donating in the name of")
+                                @Html.TextBoxFor(m => m.NameOfAddaption, new { @autocomplete = "off" })
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                <table id="tblBdayAddaptionList" class="display" cellspacing="0" border="1">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr.No</th>
+                                            <th style="width:450px">Priority </th>
+                                            <th>Amount</th>
+                                            <th style="width:100px">Selected Student No.</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @{
+                                            int iAddaptionCount = 0;
+                                            foreach (var item in Model.lstAddaptionCause)
+                                            {
+                                                <tr>
+                                                    <td>@Html.TextBoxFor(m => m.lstAddaptionCause[iAddaptionCount].SrNo, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })</td>
+                                                    <td>@Html.TextBoxFor(m => m.lstAddaptionCause[iAddaptionCount].Cause, new { @class = "form-control", @autocomplete = "off", @readonly = "true" })</td>
+                                                    <td>@Html.TextBoxFor(m => m.lstAddaptionCause[iAddaptionCount].BdayDonateAmount, new { @class = "form-control", type = "number", @autocomplete = "off", @onchange = "OnChangAddaptionCauseAmt();" })</td>
+                                                    <td>@Html.TextBoxFor(m => m.lstAddaptionCause[iAddaptionCount].NoOfSet, new { @class = "form-control", @autocomplete = "off" })</td>
+                                                </tr>
+                                                iAddaptionCount++;
+                                            }
+
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td></td>
+                                            <td style="text-align: right;">Total Rs..</td>
+                                            <td>
+                                                <input class="form-control" id="TotalAddaption" name="TotalAddaption" type="text" value="" disabled />
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div><br />
+
+                <div class="row">
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Amount")<label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.DonateAmount, new { @class = "form-control", @placeholder = "Enter Amount", @autocomplete = "off", type = "number" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Declaration Type")<label class="MandatoryAsterick">*</label><br />
+                            @if (@Model.DeclarationType != "Regular")
+                            {
+                                @Html.Label("OneTime")
+                                @Html.RadioButtonFor(m => m.DeclarationType, "OneTime", new { @class = "radiostatus" })
+                            }
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            @Html.Label("Regular")
+                            @Html.RadioButtonFor(m => m.DeclarationType, "Regular", new { @id = "rdregular", @class = "radiostatus" })
+                            &nbsp; &nbsp; &nbsp; &nbsp;
+                            @if (Model.DeclarationType == "Regular")
+                            {
+                                @Html.Label("StopRegular")
+                                @Html.RadioButtonFor(m => m.DeclarationType, "StopRegular", new { @class = "radiostatus" })
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="Requestor_Type_" style="display :block;"> Anonymous </label>
+                            <label class="switch">
+                                @Html.CheckBoxFor(m => m.RequestorType)
+                                <div class="slider round">
+                                </div>
+                            </label>
+                        </div>
+
+                    </div>
+                    <div class="col-sm-3" id="Hidedetails">
+                        <div class="form-group">
+                            @Html.Label("Behalf-Of ") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.BeHalfOf, new { @class = "form-control" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group text-right">
+                            <button id="btnSubmit" type="submit" class="btn btn-right btn-success"><i class="fa fa-save"></i> @(Model.DonateId == 0 ? "Submit" : "Update" )</button>
+                            <a href="javascript:void(0)" id="btnReset" class="btn btn-info" style="display:@(Model.DonateId==0?"bloack":"none")"><i class="fa fa-recycle"></i> Reset</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="RequestAreaModalLabel">
+    <div class="modal-dialog modal-lg" role="document" style="width:641px">
+        <div class="modal-content">
+            <div class="modal-header alert-info">
+                <h4 class="modal-title" id="RequestAreaModalLabel">Alert</h4>
+            </div>
+            <div class="modal-body dyn-height">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12 collapse d-md-flex" id="sidebar">
+                            <p style="font-size:19px">You have already donated under this survey. You want to Donate again ?<br /> Click on ok . </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4"></div>
+                        <div class="col-lg-3">
+                            <button type="button" id="btnok" class=" btn btn-right btn-success" onclick="OKClick()">OK</button>
+                            <button type="button" id="btncancel" class=" btn btn-right btn-success" onclick="CancelClick()">Cancel</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of the boostrap modal popup -->
+@Scripts.Render("~/bundles/jquery")
+
+<script>
+    $(document).ready(function () {
+        document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+        $('#tblBdayCauseList').DataTable({
+            "paging": false,
+            "ordering": false,
+            "info": false,
+        });
+
+        document.getElementById("idAddaptionDiv").style.display = "none";
+
+        $('#tblBdayAddaptionList').DataTable({
+            "paging": false,
+            "searching": false,
+            "ordering": false,
+            "info": false,
+        });
+        //strat anomys
+        $('#RequestorType').change(function () {
+            if ($('#RequestorType:checked').val() == undefined || $('#RequestorType:checked').val() == false) {
+                $("#Hidedetails").hide(); //BU,loc,ver
+            } else {
+                $("#Hidedetails").show();
+            }
+        });
+
+        if ($('#RequestorType:checked').val() == undefined || $('#RequestorType:checked').val() == false) {
+
+            $("#Hidedetails").hide();
+            //$('#RequestorType').prop('checked', false);
+        } else {
+            $("#Hidedetails").show();
+        }
+
+        //close anomys
+        $("#FinancialYear").val(getCurrentFinancialYear);
+
+
+        $("#SurveyId").change(function () {
+            var value = $('select#SurveyId option:selected').text();
+            if (value != "Select Survey") {
+                $("#SurveyName").val(value);
+                $.ajax({
+                    json: 'Post',
+                    url: "@Url.Action("GetDonateCountSurveyAndEmpWise", "Donate")",
+                    datatype: "json",
+                    data: { SurrveyId: $("#SurveyId").val() },
+                    async: false,
+                    success: function (response) {
+                        debugger;
+                        if ((response == 0))
+                        {
+                            $.ajax({
+                                json: 'Post',
+                                url: "@Url.Action("GetSurveyChange", "Donate")",
+                                datatype: "json",
+                                data: { SurrveyId: $("#SurveyId").val() },
+                                async: false,
+                                success: function (response) {
+                                    console.log(response);
+                                    if (!(response == null || response == ""))
+                                    {
+                                        $("#TargetAmount").val(response.Data.TargetAmount);
+                                        $("#CollectedAmount").val(response.Data.CollectedAmount);
+                                        $("#SurveyDescription").val(response.Data.SurveyDescription);
+
+                                        if (response.Data.DeclarationType == "Regular" && response.Data.DeclarationType != "")
+                                        {
+                                            $("input[name='DeclarationType'][value='Regular']").prop('checked', true);
+                                        }
+                                        else
+                                        {
+                                            $("input[name='DeclarationType'][value='Regular']").attr('checked', false);
+                                            $("input[name='DeclarationType'][value='OneTime']").attr('checked', false);
+                                            $("input[name='DeclarationType'][value='StopRegular']").attr('checked', false);
+                                        }
+
+                                        if ($('#RequestorType:checked').val() == undefined || $('#RequestorType:checked').val() == false)
+                                        {
+                                            $("#Hidedetails").hide();
+                                        } else
+                                        {
+                                            $("#Hidedetails").show();
+                                        }
+
+                                        debugger;
+                                        //Birthday logic
+                                        if (value == "Meaningful birthday celebrations by Suzlonians!") {
+                                            document.getElementById("idBirthdayCelebrateDiv").style.display = "block";
+                                            $("input[name='DeclarationType'][value='OneTime']").prop('checked', true);
+                                            $("input[name='DeclarationType'][value='Regular']").attr('disabled', true);
+                                            document.getElementById('DonateAmount').readOnly = true;
+                                            $("#DonateAmount").val("");
+                                            //Clear Cause Amount
+                                            for (var j = 0; j < 6; j++)
+                                            {
+                                                $("#lstBdayCause_" + j + "__BdayDonateAmount").val("0.00");
+                                            }
+                                        }
+
+                                        else if (value == "Su-Siksha: Adopt a Student, Shape of a Future") {
+                                            document.getElementById("idAddaptionDiv").style.display = "block";
+                                            $("input[name='DeclarationType'][value='OneTime']").prop('checked', true);
+                                            $("input[name='DeclarationType'][value='Regular']").attr('disabled', true);
+                                            document.getElementById('DonateAmount').readOnly = true;
+                                            $("#DonateAmount").val("");
+                                            //Clear Cause Amount
+                                            for (var j = 0; j < 3; j++) {
+                                                $("#lstAddaptionCause" + j + "__BdayDonateAmount").val("0.00");
+                                            }
+                                        }
+
+                                        else
+                                        {
+                                            document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+                                            $("input[name='DeclarationType'][value='Regular']").attr('disabled', false);
+                                            document.getElementById('DonateAmount').readOnly = false;
+                                            $("#DonateAmount").val("");
+                                        }
+
+                                    }
+                                    else
+                                    {
+
+                                    }
+
+                                }
+                            });
+                        }
+                        else
+                        {
+                            //$("#TargetAmount").val("");
+                            //$("#CollectedAmount").val("");
+                            //$("#SurveyDescription").val("");
+
+                            //$("input[name='DeclarationType'][value='" + "Regular" + "']").attr('checked', false);
+
+                            $('#myModal').modal({
+                                backdrop: 'static',
+                                keyboard: false
+                            })
+                            //document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+
+
+                        }
+
+                    }
+                });
+            }
+            else
+            {
+                $("#TargetAmount").val("");
+                $("#CollectedAmount").val("");
+                $("#SurveyDescription").val("");
+
+                $("input[name='DeclarationType'][value='" + "Regular" + "']").attr('checked', false);
+
+                document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+                $("input[name='DeclarationType'][value='Regular']").attr('disabled', false);
+                $("#DonateAmount").val("");
+            }
+
+
+
+        });
+
+		$("#form").submit(function (e) {
+            if ($("#FinancialYear").val() == "") {
+                toastr.warning("Please Select Financial Year.", "Warning");
+                return false;
+            }
+
+            if ($("#SurveyId").val() == "") {
+                toastr.warning("Please Select Survey Name.", "Warning");
+                return false;
+            }
+
+            if ($("#DonateAmount").val() == "") {
+                toastr.warning("The Donate Amount is Required.", "Warning");
+                return false;
+            }
+
+            var DonateAmt = $("#DonateAmount").val();
+            if (DonateAmt >= 100001) {
+                toastr.warning("Please Enter Less Than 100000 Donate amount .", "Warning");
+                return false;
+            }
+
+            if (DonateAmt <= 99) {
+                toastr.warning("Please Enter Amount 100 Rs or more  ", "Warning");
+                return false;
+			}
+            var CollectedAmount = parseInt($("#CollectedAmount").val())
+            var DonateAmount = parseInt($("#DonateAmount").val())
+            var TargetAmount = parseInt($("#TargetAmount").val())
+            var Totalsum = CollectedAmount + DonateAmount;
+            var TotalSub = TargetAmount - CollectedAmount;
+            if (TargetAmount < Totalsum && TotalSub != 0) {
+                toastr.warning("You can donate only " + TotalSub.toString() + " amount.", "Warning");
+                return false;
+            }
+
+            if (TargetAmount == CollectedAmount ) {
+                toastr.warning("The donation target has been reached please choose / look out for other donation drives .", "Warning");
+                return false;
+            }
+
+
+			if ($('input[name=DeclarationType]:checked').val() == undefined) {
+				toastr.warning("Please Select valid declaration", "Warning");
+				return false;
+            }
+
+            if ($('#RequestorType:checked').val() == "true") {
+
+                if ($("#BeHalfOf").val() == "") {
+                    toastr.warning("The Behalf-Of is Required.", "Warning");
+                    return false;
+                }
+            }
+        });
+    })
+
+
+    function OKClick() {
+        $('#myModal').modal('hide');
+        //$("#SurveyId").val('');
+
+         //NEw
+        var value = $('select#SurveyId option:selected').text();
+        if (value != "Select Survey") {
+            $("#SurveyName").val(value);
+            $.ajax({
+                json: 'Post',
+                url: "@Url.Action("GetSurveyChange", "Donate")",
+                datatype: "json",
+                data: { SurrveyId: $("#SurveyId").val() },
+                async: false,
+                success: function (response) {
+                    console.log(response);
+                    if (!(response == null || response == "")) {
+                        $("#TargetAmount").val(response.Data.TargetAmount);
+                        $("#CollectedAmount").val(response.Data.CollectedAmount);
+                        $("#SurveyDescription").val(response.Data.SurveyDescription);
+
+                        if (response.Data.DeclarationType == "Regular" && response.Data.DeclarationType != "") {
+                            $("input[name='DeclarationType'][value='Regular']").prop('checked', true);
+                        }
+                        else {
+                            $("input[name='DeclarationType'][value='Regular']").attr('checked', false);
+                            $("input[name='DeclarationType'][value='OneTime']").attr('checked', false);
+                            $("input[name='DeclarationType'][value='StopRegular']").attr('checked', false);
+                        }
+
+                        if ($('#RequestorType:checked').val() == undefined || $('#RequestorType:checked').val() == false) {
+                            $("#Hidedetails").hide();
+                        } else {
+                            $("#Hidedetails").show();
+                        }
+
+                        debugger;
+                        //Birthday logic
+                        if (value == "Meaningful birthday celebrations by Suzlonians!") {
+                            document.getElementById("idBirthdayCelebrateDiv").style.display = "block";
+                            document.getElementById("idAddaptionDiv").style.display = "None";
+                            $("input[name='DeclarationType'][value='OneTime']").prop('checked', true);
+                            $("input[name='DeclarationType'][value='Regular']").attr('disabled', true);
+                            document.getElementById('DonateAmount').readOnly = true;
+                            $("#DonateAmount").val("");
+                            //Clear Cause Amount
+                            for (var j = 0; j < 6; j++) {
+                                $("#lstBdayCause_" + j + "__BdayDonateAmount").val("0.00");
+                            }
+                        }
+                        else if (value == "Su-Siksha: Adopt a Student, Shape of a Future") {
+                            document.getElementById("idAddaptionDiv").style.display = "block";
+                            document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+                            $("input[name='DeclarationType'][value='OneTime']").prop('checked', true);
+                            $("input[name='DeclarationType'][value='Regular']").attr('disabled', true);
+                            document.getElementById('DonateAmount').readOnly = true;
+                            $("#DonateAmount").val("");
+                            //Clear Cause Amount
+                            for (var j = 0; j < 6; j++) {
+                                $("#lstAddaptionCause" + j + "__BdayDonateAmount").val("0.00");
+                            }
+                        }
+                        else {
+                            document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+                            $("input[name='DeclarationType'][value='Regular']").attr('disabled', false);
+                            document.getElementById('DonateAmount').readOnly = false;
+                            $("#DonateAmount").val("");
+                        }
+
+                    }
+                    else {
+
+                    }
+
+                }
+            });
+        }
+    }
+    function CancelClick() {
+        $('#myModal').modal('hide');
+        $("#SurveyId").val('');
+
+        $("#TargetAmount").val("");
+        $("#CollectedAmount").val("");
+        $("#SurveyDescription").val("");
+
+        $("input[name='DeclarationType'][value='" + "Regular" + "']").attr('checked', false);
+
+        $('#myModal').modal({
+            backdrop: 'static',
+            keyboard: false
+        })
+      document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+    }
+    $("#btnReset").click(function () {
+        $("#SurveyId").val("");
+        $("#TargetAmount").val("");
+        $("#CollectedAmount").val("");
+        $("#SurveyDescription").val("");
+        $("#DonateAmount").val("");
+        $("#Declaration").val("");
+        document.getElementById("idBirthdayCelebrateDiv").style.display = "none";
+        document.getElementById("idAddaptionDiv").style.display = "none";
+    });
+    function getCurrentFinancialYear() {
+        debugger;
+        var fiscalyear = "";
+        var today = new Date();
+        if ((today.getMonth() + 1) <= 3) {
+            fiscalyear = (today.getFullYear() - 1) + "-" + today.getFullYear()
+        } else {
+            fiscalyear = today.getFullYear() + "-" + (today.getFullYear() + 1)
+        }
+        return fiscalyear
+    }
+
+
+    function OnChangCauseAmt() {
+        let CauseAmt = 0;
+        let NoOfSet = 0;
+        for (var i = 0; i < 6; i++)
+        {
+            //NoOfSetCalculate
+            if (i == 0)
+            {
+                if ($("#lstBdayCause_0__BdayDonateAmount").val() < 50 && $("#lstBdayCause_0__BdayDonateAmount").val() != "0.00") {
+                    toastr.warning("SR.No 1 please enter amount minimum 50 rs.", "Warning");
+                    $("#lstBdayCause_0__BdayDonateAmount").val("0.00");
+                    $("#lstBdayCause_0__NoOfSet").val("0");
+                }
+                else
+                {
+                    NoOfSet = $("#lstBdayCause_0__BdayDonateAmount").val() / 50;
+                    $("#lstBdayCause_0__NoOfSet").val(NoOfSet);
+                }
+
+            }
+           else if (i == 1)
+            {
+                if ($("#lstBdayCause_1__BdayDonateAmount").val() < 100 && $("#lstBdayCause_1__BdayDonateAmount").val() != "0.00") {
+                    toastr.warning("SR.No 2 please enter amount minimum 100 rs.", "Warning");
+                    $("#lstBdayCause_1__BdayDonateAmount").val("0.00");
+                    $("#lstBdayCause_1__NoOfSet").val("0");
+                }
+                else
+                {
+                    NoOfSet = $("#lstBdayCause_1__BdayDonateAmount").val() / 200;
+                    $("#lstBdayCause_1__NoOfSet").val(NoOfSet);
+                }
+            }
+            else if (i == 2)
+            {
+                if ($("#lstBdayCause_2__BdayDonateAmount").val() < 100 && $("#lstBdayCause_2__BdayDonateAmount").val() != "0.00") {
+                    toastr.warning("SR.No 3 please enter amount minimum 100 rs.", "Warning");
+                    $("#lstBdayCause_2__BdayDonateAmount").val("0.00");
+                    $("#lstBdayCause_2__NoOfSet").val("0");
+                }
+                else
+                {
+                    NoOfSet = $("#lstBdayCause_2__BdayDonateAmount").val() / 5000;
+                    $("#lstBdayCause_2__NoOfSet").val(NoOfSet);
+                }
+            }
+            else if (i == 3)
+            {
+                if ($("#lstBdayCause_3__BdayDonateAmount").val() < 100 && $("#lstBdayCause_3__BdayDonateAmount").val() != "0.00") {
+                    toastr.warning("SR.No 4 please enter amount minimum 100 rs.", "Warning");
+                    $("#lstBdayCause_3__BdayDonateAmount").val("0.00");
+                    $("#lstBdayCause_3__NoOfSet").val("0");
+                }
+                else
+                {
+                    NoOfSet = $("#lstBdayCause_3__BdayDonateAmount").val() / 6000;
+                    $("#lstBdayCause_3__NoOfSet").val(NoOfSet);
+                }
+            }
+            else if (i == 4)
+            {
+                if ($("#lstBdayCause_4__BdayDonateAmount").val() < 100 && $("#lstBdayCause_4__BdayDonateAmount").val() != "0.00") {
+                    toastr.warning("SR.No 5 please enter amount minimum 100 rs.", "Warning");
+                    $("#lstBdayCause_4__BdayDonateAmount").val("0.00");
+                    $("#lstBdayCause_4__NoOfSet").val("0");
+                }
+                else
+                {
+                    NoOfSet = $("#lstBdayCause_4__BdayDonateAmount").val() / 9000;
+                    $("#lstBdayCause_4__NoOfSet").val(NoOfSet);
+                }
+            }
+            else if (i == 5)
+            {
+                if ($("#lstBdayCause_5__BdayDonateAmount").val() < 100 && $("#lstBdayCause_5__BdayDonateAmount").val() != "0.00") {
+                    toastr.warning("SR.No 6 please enter amount minimum 100 rs.", "Warning");
+                    $("#lstBdayCause_5__BdayDonateAmount").val("0.00");
+                    $("#lstBdayCause_5__NoOfSet").val("0");
+                }
+                else
+                {
+                    NoOfSet = $("#lstBdayCause_5__BdayDonateAmount").val() / 10000;
+                    $("#lstBdayCause_5__NoOfSet").val(NoOfSet);
+                }
+            }
+
+
+            CauseAmt += parseFloat($("#lstBdayCause_" + i + "__BdayDonateAmount").val());
+            $("#DonateAmount").val(CauseAmt);
+            $("#TotalAmtBdayCause").val(CauseAmt);
+
+        }
+    };
+
+    function OnChangAddaptionCauseAmt() {
+        let CauseAmt = 0;
+
+        for (var i = 0; i < 3; i++) {
+            let amountField = $("#lstAddaptionCause_" + i + "__BdayDonateAmount");
+            let noOfSetField = $("#lstAddaptionCause_" + i + "__NoOfSet");
+
+            let amount = parseFloat(amountField.val()) || 0;
+
+            // Validation for minimum donation amount
+            if ((i == 0 && amount < 100 && amount !== 0) ||
+                (i > 0 && amount < 100 && amount !== 0)) {
+                toastr.warning(`SR.No ${i + 1} please enter amount minimum ${i == 0 ? 100 : 100} rs.`, "Warning");
+                amountField.val("0.00");
+                noOfSetField.val("0");  
+            }
+
+            CauseAmt += amount;
+        }
+
+        $("#DonateAmount").val(CauseAmt);
+        $("#TotalAddaption").val(CauseAmt);
+    }
+</script>
+

@@ -1,0 +1,234 @@
+﻿@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<CSRRptModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = " Donate Report";
+}
+<style type="text/css">
+    body {
+        font-family: Arial;
+        font-size: 10pt;
+    }
+
+    .Grid {
+        border: 1px solid #ccc;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+        .Grid th {
+            background-color: #B8DBFD;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .Grid th, .Grid td {
+            padding: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .Grid img {
+            cursor: pointer;
+        }
+
+    .ChildGrid {
+        width: 100%;
+    }
+
+        .ChildGrid th {
+            background-color: #6C6C6C;
+            color: #fff;
+            font-weight: bold;
+        }
+
+    #tblBdayMain_filter {
+        display: none;
+    }
+</style>
+
+<script src="~/Scripts/moment.js"></script>
+@*<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px;">
+        <a href="@System.Configuration.ConfigurationManager.AppSettings["Home"].ToString()" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+    </div>*@
+
+
+<div style="margin-right:10px;">
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#CSRReport" aria-expanded="true" aria-controls="CSRReport">
+            <span class="heading">Bday Report</span>
+        </div>
+        <div id="CSRReport" class="collapsed show">
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-lg-3">
+                        <div class="form-group">
+                            @Html.Label("Adaption Priority ")
+                            <div class="input-group">
+                                @Html.DropDownList("Cause", new SelectList(ViewBag.AddaptionCauseList, "Cause", "Cause", " "), "-- All Adaption priority --", new { @class = "form-control" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="form-group">
+                            @Html.Label("From Date ")
+                            <div class="input-group">
+                                @Html.TextBox("FromDate", "", new { @class = "form-control", @placeholder = "Select From Date", @readonly = "true" })
+                                <label class="input-group-addon" for="FromDate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="form-group">
+                            @Html.Label("To Date")
+                            <div class="input-group">
+                                @Html.TextBox("ToDate", "", new { @class = "form-control", @placeholder = "Select To Date", @readonly = "true" })
+                                <label class="input-group-addon" for="ToDate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="form-group">
+                            @Html.Label("Financial Year ")
+                            <div class="input-group">
+                                @Html.DropDownList("FinancialYearBdayRPT", new SelectList(ViewBag.ListFinanceYearBDayRpt, "FinancialYear", "FinancialYear"), "--Select Financial Year--", new { @class = "form-control" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-1">
+                        <div class="form-group" style="margin-top:25px;">
+                            <button type="button" class="btn btn-default" id="btnsearch" data-toggle="tooltip" title="Search Report" onclick="SearchAdaptionCauseWise();" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);color: white;"><i class="fa fa-search" style="font-size:20px;"></i></button>
+                        </div>
+                    </div>
+                    @*<div class="col-lg-5"></div>*@
+                    <div class="col-lg-2">
+                        <div class="form-group" style="margin-top:25px;">
+                            <button style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);" class="btn btn-right" id="btnExport" onclick="fnExcelReport();" title="Generate Excel Report"> <i style="color:white; font-size:14px" class="fa fa-download">  Download Excel</i> </button>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="idAdmaindiv">
+                    <div id="lstAdaption">
+                        @Html.Partial("AdaptionData")
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@Scripts.Render("~/bundles/jquery")
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#FromDate").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0
+        });
+        $("#ToDate").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0
+        });
+
+        //$("#tblBdayMain").DataTable();
+
+        //$("#tblAdaptionMain").DataTable({
+        //    "aaSorting": [[6, "asc"]]
+        //});
+
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").hide();
+
+
+    });
+
+    function SearchAdaptionCauseWise() {
+    var BdayCause = $("#Cause").val();
+    var FromDate = $("#FromDate").val();
+    var ToDate = $("#ToDate").val();
+    var FinancialYear = $("#FinancialYearBdayRPT").val();
+
+    $.ajax({
+        type: 'GET',  // Corrected method type
+        url: "@Url.Action("SearchByAdaptionCause", "CSR")",  // Corrected URL
+        data: { BdayCause: BdayCause, FromDate: FromDate, ToDate: ToDate, FinancialYear: FinancialYear }, // Ensuring parameter names match
+        datatype: "html", // Since you are returning a PartialView, use "html"
+        async: true,
+        success: function (data) {
+            $("#lstAdaption").html(data);
+        },
+        error: function (xhr, status, error) {
+            console.log("Error: " + error);
+        }
+    });
+}
+
+    //function fnExcelReport() {
+    //    // Combine all tables (priority 1, 2, 3, and main)
+    //    const allTables = [
+    //        document.getElementById('tblBdaySrNo1'),
+    //        document.getElementById('tblBdaySrNo2'),
+    //        document.getElementById('tblBdaySrNo3'),
+    //        document.getElementById('tblAdaptionMain')
+    //    ];
+
+    //    // Merge rows from all tables
+    //    const mergedTable = document.createElement('table');
+    //    allTables.forEach(table => {
+    //        const rows = table.querySelectorAll('tr');
+    //        rows.forEach(row => mergedTable.appendChild(row.cloneNode(true)));
+    //    });
+
+    //    // Export merged data
+    //    const blobData = new Blob(['\ufeff' + mergedTable.outerHTML], {
+    //        type: 'application/vnd.ms-excel'
+    //    });
+    //    const url = window.URL.createObjectURL(blobData);
+    //    const a = document.createElement('a');
+    //    a.href = url;
+    //    a.download = 'AdaptionReport_AllData.xls';
+    //    document.body.appendChild(a);
+    //    a.click();
+    //    document.body.removeChild(a);
+    //}
+
+    function fnExcelReport() {
+        var table_div;
+        var bdaycauseExport = $("#Cause").val();
+
+        if (bdaycauseExport == "Student Priority 1") {
+            table_div = document.getElementById('tblBdaySrNo1');
+        } else if (bdaycauseExport == "Student Priority 2") {
+            table_div = document.getElementById('tblBdaySrNo2');
+        } else if (bdaycauseExport == "Student Priority 3") {
+            table_div = document.getElementById('tblBdaySrNo3');
+        }
+        else if (bdaycauseExport == "") {
+            table_div = document.getElementById('tblAdaptionMain');
+        }
+        var blobData = new Blob(['\ufeff' + table_div.outerHTML], { type: 'application/vnd.ms-excel' });
+        var url = window.URL.createObjectURL(blobData);
+        var a = document.createElement('a');
+        a.href = url; 
+        a.download = 'AdaptionReport.xls';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+</script>

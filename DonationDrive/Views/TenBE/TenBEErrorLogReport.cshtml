@@ -1,0 +1,106 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<ErrorLog10BE>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "ErrorLog";
+}
+<style>
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+</style>
+<div class="card-body">
+    <div class="row">
+        <div class="col-md-11"></div>
+        <div class="col-md-1" style="padding: 0px; right: 2%; ">
+            <div class="form-group">
+                <a href="@Url.Action("Export10BEErroLogReport","TenBE")" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%)" class="btn btn-right"> <i style="color:white; font-size:14px" class="fa fa-download" title="Error Log"> Error Log</i></a>
+            </div>
+        </div>
+    </div>
+
+    <table id="tbl10BEErrorLog" class="display" cellspacing="0" border="1" style="width:100%;">
+        <thead>
+            <tr>
+                <th>PAN Number</th>
+                <th>File Name</th>
+                <th>Financial Year</th>
+                <th>Error Message</th>
+                <th>Uploaded On</th>
+                @*<th style="width:100px"> Resolved  </th>*@
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="centertd">@item.Pan_Number</td>
+                    <td>@item.FileName</td>
+                    <td>@item.FinancialYear</td>
+                    <td>@item.ErrorMessage</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MM-yyyy"))</td>
+                    @*<td class="centertd">*@
+                    @*<a href="@Url.Action("ResolvedError","EightyG", new { EmpCode = item.EmpCode })" class="btn btn-sm btn-info grid-btn btn-view"><i></i> Resolved</a>*@
+                    @*<button type=" button" class=" btn btn-sm btn-info grid-btn btn-view" onclick="OKClick(@item.EmpCode)">Resolved</button>*@
+                    @*</td>*@
+                </tr>
+            }
+
+        </tbody>
+    </table>
+
+</div>
+
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+<script type="text/javascript">
+
+    $('#tbl10BEErrorLog').DataTable();
+
+    @*function OKClick(EmpCode) {
+        debugger;
+         $.ajax({
+                    json: 'Post',
+                    url: "@Url.Action("ResolvedError", "EightyG")",
+                    datatype: "json",
+             data: { EmpCode: EmpCode  },
+                    async: false,
+                     success: function (response)
+                     {
+                         console.log("Test123", response)
+                         if (response == 1) {
+                             toastr.success("Resolved Succesfully.!!.", "80G Error Log");
+
+                             //Bind Data Updated
+                             $.ajax({
+                                 json: 'Get',
+                                 url: "@Url.Action("GetEightyGLogReport", "EightyG")",
+                                 datatype: "json",
+                                 data: {},
+                                 async: true,
+                                 success: function (data) {
+                                     $("#lstErrorLog").html(data);
+                                 }
+                             });
+                         }
+                         else {
+                             toastr.error("Try Again", "80G Error Log");
+                         }
+
+
+                    }
+                });
+
+    }*@
+
+</script>
+

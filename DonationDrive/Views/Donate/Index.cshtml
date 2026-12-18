@@ -1,0 +1,242 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<DonateModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "Home";
+
+    // decimal TotalDonateAmt = 0;
+}
+
+<style>
+    a:hover {
+        color: white;
+    }
+</style>
+
+
+
+<script src="~/Scripts/moment.js"></script>
+<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px; display:none">
+    <a href="@System.Configuration.ConfigurationManager.AppSettings["Home"].ToString()" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+</div>
+
+<div style="margin-right:10px">
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#IdDonateList1" aria-expanded="true" aria-controls="IdDonateList">
+            <span class="heading">Donate List</span>
+            @if (CurUsr.RoleId == 0 || CurUsr.RoleId == 1)
+            {
+                <a id="btnShowModal" class="btn btn-sm card-right-btn" style="margin-left: 11px;border-color: white;" onclick="View10BECertificates()"><i class="fa fa-download fa-fw mr-1" style="color:white; font-size:14px"></i>10BE Certificate</a>
+                <a id="btnShowModal" class="btn btn-sm card-right-btn" style="margin-left: 11px;border-color: white;" onclick="View80GCertificates()"><i class="fa fa-download fa-fw mr-1" style="color:white; font-size:14px"></i>80G Certificate</a>
+                <a id="btnaddnewdonate" href="@Url.Action("Create","Donate")" class="btn btn-sm card-right-btn" style=" border-color: white;"><i class="fa fa-plus-circle" style="color:white; font-size:14px;"></i> Add New Donate</a>
+            }
+        </div>
+        <div class="card-body">
+            <div>
+                @using (Html.BeginForm("Index", "Donate", FormMethod.Get))
+                {
+                    <div class="row">
+                        <div class="col-lg-1">
+                            <div class="form-group">
+                                @Html.Label("Financial Year ")
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="form-group">
+
+                                <div class="input-group">
+                                    @Html.DropDownList("FinancialYear", new SelectList(ViewBag.ListFinanceYear, "FinancialYear", "FinancialYear", "2024-2025"), "--Select Financial Year--", new { @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-2">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-default" id="btnsearch" data-toggle="tooltip" title="Search Report" onclick="SearchDonationListFinaceYearWise();"><i class="fa fa-search " style="font-size:20px;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div id="IdDonateList" class="collapsed show">
+                <div id="lst">
+                    @Html.Partial("DonateData")
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="80GCertificateModal" tabindex="-1" role="dialog" aria-labelledby="DocumentModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="height: 505px;">
+            <div class="modal-header alert alert-info">
+                <h4 class="modal-title" id="DocumentModalLabel"> <span id="lblFoldName"></span>80G Certificate</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" style="height:280px;overflow-y: auto;">
+                <div class="row">
+                    <div class="col-lg-5">
+                        <div class="form-group">
+                            @Html.Label("Financial Year ")
+                            <div class="input-group">
+                                @Html.DropDownList("FinancialYearEightyG", new SelectList(ViewBag.ListFinanceYear, "FinancialYear", "FinancialYear", "2024-2025"), "--Select Financial Year--", new { @class = "form-control" })
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <div class="form-group" style="margin-top:25px;">
+                            <button type="button" class="btn btn-default" id="btnsearchEightyG" data-toggle="tooltip" title="Search 80G Certificate" onclick="SearchEightyGCertificatesFinaceYearWise();" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);color: white;"><i class="fa fa-search" style="font-size:20px;"></i></button>
+                        </div>
+                    </div>
+                </div>
+                @using (Html.BeginForm("DownloadSelectedFile", "Donate"))
+                {
+                    <div id="divPartial"></div>
+
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 10BE Certificate -->
+<div class="modal fade" id="10BECertificateModal" tabindex="-1" role="dialog" aria-labelledby="DocumentModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="height: 505px;">
+            <div class="modal-header alert alert-info">
+                <h4 class="modal-title" id="DocumentModalLabel"> <span id="lblFoldName"></span>10BE Certificate</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" style="height:280px;overflow-y: auto;">
+                <div class="row">
+                    <div class="col-lg-5">
+                        <div class="form-group">
+                            @Html.Label("Financial Year ")
+                            <div class="input-group">
+                                @Html.DropDownList("FinancialYearTenBE", new SelectList(ViewBag.ListFinanceYear, "FinancialYear", "FinancialYear", "2024-2025"), "--Select Financial Year--", new { @class = "form-control" })
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <div class="form-group" style="margin-top:25px;">
+                            <button type="button" class="btn btn-default" id="btnsearchTenBE" data-toggle="tooltip" title="Search 10BE Certificate" onclick="SearchTenBECertificatesFinaceYearWise();" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);color: white;"><i class="fa fa-search" style="font-size:20px;"></i></button>
+                        </div>
+                    </div>
+                </div>
+                @using (Html.BeginForm("DownloadSelectedFile1", "Donate"))
+                {
+                    <div id="divPartial1"></div>
+
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@Scripts.Render("~/bundles/jquery")
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+    $('#tblDonateList').DataTable();
+
+   function  SearchDonationListFinaceYearWise()
+    {
+        var FinancialYear = $("#FinancialYear").val();
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("DonateListByFinancialYear", "Donate")",
+                datatype: "json",
+                data: { FinancialYear },
+                async: true,
+                success: function (data) {
+                    $("#lst").html(data);
+                }
+        });
+
+    };
+
+    //80G Functionality
+
+    function View80GCertificates()
+    {
+        $("#80GCertificateModal").modal('show');
+        LoadFiles();
+    }
+    function LoadFiles() {
+        var FinancialYear = $("#FinancialYear").val();
+        $.ajax({
+            url: "@Url.Action("Get80GCertificatesEmp", "Donate")",
+            data: { FinancialYear},
+            async: false,
+            success: function (data) {
+                console.log("80G Certificate", data)
+                $("#divPartial").html(data);
+            }
+        });
+        $("#tbl80GCerificateList").DataTable();
+    }
+
+     function  SearchEightyGCertificatesFinaceYearWise()
+    {
+        var FinancialYear = $("#FinancialYearEightyG").val();
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("Get80GCertificatesEmp_YearWise", "Donate")",
+                datatype: "json",
+                data: { FinancialYear },
+                async: true,
+                success: function (data) {
+                    $("#divPartial").html(data);
+                }
+        });
+
+    };
+
+    //10BE Functionality
+    function View10BECertificates()
+    {
+        $("#10BECertificateModal").modal('show');
+        LoadFiles10BE();
+    }
+    function LoadFiles10BE() {
+        var FinancialYear = $("#FinancialYear").val();
+        $.ajax({
+            url: "@Url.Action("Get10BECertificates", "Donate")",
+            data: { FinancialYear},
+            async: false,
+            success: function (data) {
+                $("#divPartial1").html(data);
+            }
+        });
+        $("#tbl10BECerificateList").DataTable();
+    }
+    function  SearchTenBECertificatesFinaceYearWise()
+    {
+        var FinancialYear = $("#FinancialYearTenBE").val();
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("Get10BECertificates_YearWise", "Donate")",
+                datatype: "json",
+                data: { FinancialYear },
+                async: true,
+                success: function (data) {
+                    $("#divPartial1").html(data);
+                }
+        });
+    };
+</script>

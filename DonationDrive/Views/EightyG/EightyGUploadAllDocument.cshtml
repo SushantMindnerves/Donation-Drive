@@ -1,0 +1,228 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<EightyGErrorLogModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "80G Upload Document";
+
+
+}
+
+
+<script src="~/Scripts/moment.js"></script>
+<style>
+    input,
+    select,
+    textarea {
+        max-width: 280px;
+    }
+
+
+
+
+    .fileupload {
+        margin-top: 19px !important;
+        height: 175px;
+        border: 4px dashed #003b72;
+    }
+
+        .fileupload p {
+            /*width: 75%;*/
+            height: 100%;
+            text-align: center;
+            line-height: 179px;
+            color: #003b72;
+            font-family: Arial;
+            margin-left: 381px;
+        }
+
+        .fileupload input {
+            position: absolute;
+            margin: 0;
+            padding: 0;
+            width: 605px;
+            width: 100%;
+            max-width: 97.1%;
+            height: 172px;
+            outline: none;
+            opacity: 0;
+        }
+
+        .fileupload button {
+            margin: 0;
+            color: #fff;
+            background: #16a085;
+            border: none;
+            width: 508px;
+            height: 35px;
+            margin-top: -20px;
+            margin-left: -4px;
+            border-radius: 4px;
+            border-bottom: 4px solid #117A60;
+            transition: all .2s ease;
+            outline: none;
+        }
+
+            .fileupload button:hover {
+                background: #149174;
+                color: #0C5645;
+            }
+
+            .fileupload button:active {
+                border: 0;
+            }
+
+    .btnupload80G {
+        color: #fff;
+        width: 108px;
+        height: 37px;
+        background: #00a096;
+        font-size: 15px;
+        font-weight: bold;
+    }
+</style>
+@*<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px;">
+    <a href="@System.Configuration.ConfigurationManager.AppSettings["Home"].ToString()" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+</div>*@
+
+
+
+<div style="margin-right:10px;">
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#80GDocument" aria-expanded="true" aria-controls="IdDonateList">
+            <span class="heading">80G Certificate Upload</span>         
+
+        </div>
+        <div class="card-body collapsed collapse show" id="80GDocument1">
+            <div class="">
+                @using (Html.BeginForm("EightyGUploadAllDocument", "EightyG", null, FormMethod.Post, new { enctype = "multipart/form-data", role = "form", @id = "form" }))
+                {
+                    <br />
+                    <div class="row">
+                        <div class="col-lg-1">
+                            <div class="form-group">
+                                &nbsp;&nbsp;  @Html.Label("Financial Year ")
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="form-group">
+
+                                <div class="input-group">
+                                    @Html.DropDownList("FinancialYear", new SelectList(ViewBag.LstFinanceYear, "FinancialYear", "FinancialYear"), "--Select Financial Year--", new { @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2">
+                            <div class="form-group">
+                                <button type="submit" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);" class="btn btn-right" data-toggle="tooltip" title="Upload 80G Certificates" value="Upload"><i style="color:white; font-size:14px" class="fa fa-upload">  Upload </i></button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+                        <div class=" col-md-12">
+                            <div class="form-group fileupload">
+                                <input type="file" id="dataFile" name="postedFiles" multiple="multiple" />
+                                <p id="IDFile" style="font-size: 14px;margin: auto;">Drag your files here or click in this area to browse file.</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                }
+            </div>
+
+
+        </div>
+    </div>
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#80GDocument2" aria-expanded="true" aria-controls="IdDonateList">
+            <span class="heading">80G Certificate Error Log</span>
+        </div>
+        <div class="card-body collapsed collapse show" id="80GDocument2">
+            <div id="lstErrorLog">
+                @Html.Partial("EightyGErrorLogReport")
+            </div>
+        </div>
+    </div>
+</div>
+
+@Scripts.Render("~/bundles/jquery")
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('#tbl80GErrorLog').DataTable();
+        $("#form").submit(function ()
+        {
+            if ($("#FinancialYear").val() == "") {
+                toastr.error("Please select Financial Year", "Warning");
+                return false;
+            }
+
+            if ($("#dataFile").val() == "") {
+                toastr.error("Please select 80G Certificate.", "Warning");
+                return false;
+            }
+            
+            
+        });
+
+        $('form input').change(function () {
+            if (this.files);
+            $('form p').text(" Selected File : " + this.files[0].name);
+            let text = "";
+            for (let i = 0; i < this.files.length; i++)
+            {
+                if (text == "") {
+                    text += "Selected File : 1) " + this.files[i].name ;
+                }
+                else {
+                    text += " "+ [i+1] +") " + this.files[i].name ;
+                }
+            }
+            $('form p').text(text);
+        });
+    });
+
+    @*function  ExecuteSchedulerService()
+    {
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("ExecuteService", "EightyG")",
+                datatype: "json",
+                data: { },
+                async: true,
+                success: function (data) {
+                    console.log(data);
+                    if (data == "Sucess") {
+                        toastr.success("Service execute Sucessfully!!.", "80G");
+                    }
+                    else {
+                        toastr.error(data, "Warning");
+                    }
+
+                    setTimeout(function () {
+                        GetEightyGErrorLog();
+                    }, 500);
+                }
+             });
+
+        };*@
+
+    function  GetEightyGErrorLog()
+    {
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("GetEightyGLogReport", "EightyG")",
+                datatype: "json",
+                data: { },
+                async: true,
+                success: function (data) {
+                    $("#lstErrorLog").html(data);
+                }
+        });
+
+    };
+
+</script>

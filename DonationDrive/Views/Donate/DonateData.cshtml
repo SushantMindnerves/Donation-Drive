@@ -1,0 +1,67 @@
+﻿@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<DonateModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "Home";
+
+    decimal TotalDonateAmt = 0;
+}
+<style>
+    th{
+        text-align:center;
+    }
+   .centertd {
+        text-align: center;
+    }
+</style>
+<div class="card-body">
+
+    <table id="tblDonateList" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th>Survey Name</th>
+                <th>Donation Date</th>
+                <th>Donation Amount</th>
+                <th>Declaration Type</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td align="center">
+                        @if (item.DeclarationType == "Regular")
+                        {
+                            <a href="@Url.Action("Create","Donate", new {DonateId=@item.DonateId })" class="btn btn-sm btn-info" data-toggle="tooltip" title="Edit" visible="False"><i class="fa fa-edit"></i></a>
+                        }
+                        @if (item.DeclarationType == "StopRegular")
+                        {
+                            <a href="@Url.Action("Create","Donate", new {DonateId=@item.DonateId })" class="btn btn-sm btn-info" data-toggle="tooltip" title="Edit" visible="False"><i class="fa fa-edit"></i></a>
+                        }
+                    </td>
+                </tr>
+                TotalDonateAmt = Convert.ToDecimal(TotalDonateAmt) + Convert.ToDecimal(@item.DonateAmount == "" ? "0" : @item.DonateAmount);
+            }
+        </tbody>
+    </table>
+    <table class="display" cellspacing="0" style="width: 100%;background-color: #f5f6f7;margin-top: 5px;text-align: right">
+        <tr><td style="font-size: 15px;font-weight: bold;"> Total Donate Amount: <span style="font-weight:bold;">@TotalDonateAmt</span></td></tr>
+    </table>
+</div>
+
+
+
+@*@Scripts.Render("~/bundles/jquery")
+<script src="~/Scripts/jquery.dataTables.min.js"></script>*@
+<script>
+
+    $('#tblDonateList').DataTable();
+
+</script>
+

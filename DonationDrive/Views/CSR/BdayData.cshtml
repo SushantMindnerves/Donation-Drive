@@ -1,0 +1,394 @@
+﻿
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<CSRRptModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "Home";
+
+
+}
+<style>
+
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+</style>
+<div class="card-body table-responsive">
+
+    <table id="tblBdayMain" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Emp Code </th>
+                <th>Emp Domain </th>
+                <th>Emp Name</th>
+                <th>Survey Name</th>
+                <th>Dec.Type</th>
+                <th>Don.Date</th>
+                <th>Target Amt</th>
+                <th>Colle.Amt</th>
+                <th>Don.Amt</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>Note books for poor students-Rs. 50 per set</th>
+                <th>Tree plantation & its protection - Rs 200 per tree sapling</th>
+                <th>Mobility device – Rs. 5000 per device</th>
+                <th>One time Grocery support to destitute  home  – Rs. 6000 per home</th>
+                <th>Tailoring machine support for livelihood to needy women – Rs.9000 per machine</th>
+                <th>Play materials support to rural school students – Rs.10000 per school</th>
+
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo1</td>
+                    <td class="centertd">@item.SrNo2</td>
+                    <td class="centertd">@item.SrNo3</td>
+                    <td class="centertd">@item.SrNo4</td>
+                    <td class="centertd">@item.SrNo5</td>
+                    <td class="centertd">@item.SrNo6</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table id="tblBdaySrNo1" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Employee Code </th>
+                <th>Employee Domain </th>
+                <th>Employee Name</th>
+                <th>Survey Name</th>
+                <th>Declaration Type</th>
+                <th>Donation Date</th>
+                <th>Target Amount</th>
+                <th>Collected Amount</th>
+                <th>Donation Amount</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>Note books for poor students-Rs. 50 per set</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo1</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table id="tblBdaySrNo2" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Employee Code </th>
+                <th>Employee Domain </th>
+                <th>Employee Name</th>
+                <th>Survey Name</th>
+                <th>Declaration Type</th>
+                <th>Donation Date</th>
+                <th>Target Amount</th>
+                <th>Collected Amount</th>
+                <th>Donation Amount</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>Tree plantation & its protection - Rs 200 per tree sapling</th>
+
+
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo2</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table id="tblBdaySrNo3" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Employee Code </th>
+                <th>Employee Domain </th>
+                <th>Employee Name</th>
+                <th>Survey Name</th>
+                <th>Declaration Type</th>
+                <th>Donation Date</th>
+                <th>Target Amount</th>
+                <th>Collected Amount</th>
+                <th>Donation Amount</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>Mobility device – Rs. 5000 per device</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo3</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table id="tblBdaySrNo4" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Employee Code </th>
+                <th>Employee Domain </th>
+                <th>Employee Name</th>
+                <th>Survey Name</th>
+                <th>Declaration Type</th>
+                <th>Donation Date</th>
+                <th>Target Amount</th>
+                <th>Collected Amount</th>
+                <th>Donation Amount</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>One time Grocery support to destitute  home  – Rs. 6000 per home</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo4</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table id="tblBdaySrNo5" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Employee Code </th>
+                <th>Employee Domain </th>
+                <th>Employee Name</th>
+                <th>Survey Name</th>
+                <th>Declaration Type</th>
+                <th>Donation Date</th>
+                <th>Target Amount</th>
+                <th>Collected Amount</th>
+                <th>Donation Amount</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>Tailoring machine support for livelihood to needy women – Rs.9000 per machine</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo5</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <table id="tblBdaySrNo6" class="display" cellspacing="0" border="1">
+        <thead>
+            <tr>
+                <th style="display:none">Donate Id </th>
+                <th>Employee Code </th>
+                <th>Employee Domain </th>
+                <th>Employee Name</th>
+                <th>Survey Name</th>
+                <th>Declaration Type</th>
+                <th>Donation Date</th>
+
+                <th>Target Amount</th>
+                <th>Collected Amount</th>
+                <th>Donation Amount</th>
+                <th>Donation in the Name Of</th>
+                <th>Birthday Month</th>
+                <th>Play materials support to rural school students – Rs.10000 per school</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr style="background-color: #f9f9f9;">
+                    <td style="display:none">@item.DonateId</td>
+                    <td class="centertd">@item.EmpCode</td>
+                    <td class="centertd">@item.EmpDomain</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.SurveyName</td>
+                    <td class="centertd">@item.DeclarationType</td>
+                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                    <td class="centertd">@item.TargetAmount</td>
+                    <td class="centertd">@item.CollectedAmount</td>
+                    <td class="centertd">@item.DonateAmount</td>
+                    <td class="centertd">@item.NameOfBdayCause</td>
+                    <td class="centertd">@item.BirthdayMonth</td>
+                    <td class="centertd">@item.SrNo6</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script type="text/javascript">
+
+    var bdaycause = $("#Cause").val();
+    if (bdaycause == "Note books for poor students- Rs. 50 per set") {
+        $('#tblBdaySrNo1').DataTable();
+
+        $("#tblBdayMain").hide();
+        $("#tblBdaySrNo1").show();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").hide();
+        $("#tblBdaySrNo4").hide();
+        $("#tblBdaySrNo5").hide();
+        $("#tblBdaySrNo6").hide();
+    }
+    else if (bdaycause == "Tree plantation & its protection - Rs 200 per tree sapling ") {
+        $('#tblBdaySrNo2').DataTable();
+        $("#tblBdayMain").hide();
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").show();
+        $("#tblBdaySrNo3").hide();
+        $("#tblBdaySrNo4").hide();
+        $("#tblBdaySrNo5").hide();
+        $("#tblBdaySrNo6").hide();
+    }
+    else if (bdaycause == "Mobility device – Rs. 5000 per device ") {
+        $('#tblBdaySrNo3').DataTable();
+        $("#tblBdayMain").hide();
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").show();
+        $("#tblBdaySrNo4").hide();
+        $("#tblBdaySrNo5").hide();
+        $("#tblBdaySrNo6").hide();
+    }
+    else if (bdaycause == "One time Grocery support to destitute  home  – Rs. 6000 per home ") {
+        $('#tblBdaySrNo4').DataTable();
+        $("#tblBdayMain").hide();
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").hide();
+        $("#tblBdaySrNo4").show();
+        $("#tblBdaySrNo5").hide();
+        $("#tblBdaySrNo6").hide();
+    }
+    else if (bdaycause == "Tailoring machine support for livelihood to needy women – Rs.9000 per machine ") {
+        $('#tblBdaySrNo5').DataTable();
+        $("#tblBdayMain").hide();
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").hide();
+        $("#tblBdaySrNo4").hide();
+        $("#tblBdaySrNo5").show();
+        $("#tblBdaySrNo6").hide();
+    }
+    else if (bdaycause == "Play materials support to rural school students – Rs.10000 per school") {
+        $('#tblBdaySrNo6').DataTable();
+        $("#tblBdayMain").hide();
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").hide();
+        $("#tblBdaySrNo4").hide();
+        $("#tblBdaySrNo5").hide();
+        $("#tblBdaySrNo6").show();
+    }
+    else if (bdaycause == "") {
+        $('#tblBdayMain').DataTable();
+        $("#tblBdayMain").show();
+        $("#tblBdaySrNo1").hide();
+        $("#tblBdaySrNo2").hide();
+        $("#tblBdaySrNo3").hide();
+        $("#tblBdaySrNo4").hide();
+        $("#tblBdaySrNo5").hide();
+        $("#tblBdaySrNo6").hide();
+    }
+
+</script>
+

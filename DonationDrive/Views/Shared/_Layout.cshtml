@@ -1,0 +1,174 @@
+﻿@using System.Web.Optimization
+@using DonationDrive.Models;
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Donate</title>
+    @Styles.Render("~/Content/css")
+       <style type="text/css">
+
+        .card-body {
+            padding: 0.25rem !important;
+        }
+
+        .parent {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            height: 0px;
+            margin-bottom: 10px;
+        }
+           #loader {
+               position: fixed;
+               left: 0px;
+               top: 0px;
+               width: 100%;
+               height: 100%;
+               z-Index: 9999;
+               background: url('../../images/page-loader.gif') 50% 50% no-repeat rgb(249,249,249);
+               opacity: .8;
+           }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+    <div class="loader"></div>
+    @Html.Partial("_Header")
+    <div class="row" id="body-row">
+        <!-- Sidebar -->
+        @*<div id="sidebar-container" class="sidebar-expanded d-none d-md-block d-lg-block d-xl-block col-2">
+            @Html.Partial("_sidebar")
+        </div>*@
+
+        <!-- MAIN -->
+        <div class="col py-3">
+            @*<div>
+                <img style="width:100%" src="~/images/top-banner.png" />
+            </div><br />*@
+
+            <div>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+
+                        <a id="show-sidebar" class="text-info" href="#" style="margin-right:10px; text-decoration:none;">
+                            <div style="display:inline-table">
+                                <i class="fa fa-bars" style="margin-left: 11.5px;font-size: 21px;"></i>
+                                <span id="menuText" style="font-size: 14px;display: block;margin-top: -6px;font-weight: 600;">Menu</span>
+                            </div>
+                        </a>
+                        <span class="parent" href="#" style="margin-left:-50px;">
+                            <h4 style="color:#003b72 !important; font-weight:bold"> Donation Drive</h4>
+                        </span>
+                    </li>
+                </ul>
+
+
+                <div class="row">
+                    <div id="sidebar-container" class="sidebar-expanded d-none d-md-block d-lg-block d-xl-block col-2">
+                        @Html.Partial("_sidebar")
+                    </div>
+
+                    <div class="col-12" id="dataContainer">
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="loader" style="display: none;">
+        </div>
+
+        <!-- Main Col END -->
+    </div>
+    <div class="d-flex justify-content-center align-items-center mt-5">
+        @Html.Partial("_Footer")
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/lib")
+    @if (ViewBag.ResultMsg != null)
+    {
+        var res = ViewBag.ResultMsg as ClsResponse;
+        if (res.IsSuccess)
+        {
+            <script type="text/javascript">toastr.success("@res.Msg", "Donate");
+                $("#loader").hide();
+
+    </script>
+        }
+        else if (res.IsWarn)
+        {
+            <script type="text/javascript">toastr.warning("@res.Msg", "Donate");
+                $("#loader").hide();
+    </script>
+        }
+        else if (res.IsInfo)
+        {
+            <script type="text/javascript">toastr.info("@res.Msg", "Donate");
+                $("#loader").hide();
+    </script>
+        }
+        else
+        {
+            <script type="text/javascript">toastr.error("@res.Msg", "Donate");
+                $("#loader").hide();
+    </script>
+        }
+    }
+    <script type="text/javascript">
+        $(window).on("load", function () {
+            $(".loader").fadeOut("slow");
+        });
+
+
+        // sandbox disable popups
+        if (window.self !== window.top && window.name != "view1") {
+            ;
+            window.alert = function () {/*disable alert*/ };
+            window.confirm = function () {/*disable confirm*/ };
+            window.prompt = function () {/*disable prompt*/ };
+            window.open = function () {/*disable open*/ };
+        }
+
+        $("#show-sidebar").click(function () {
+            if ($("#sidebar-container").hasClass("d-none")) {
+                $("#sidebar-container").removeClass("d-none");
+                $("#dataContainer").addClass("col-10");
+                $("#dataContainer").removeClass("col-12");
+            }
+            else {
+                $("#sidebar-container").addClass("d-none");
+                $("#dataContainer").removeClass("col-10");
+                $("#dataContainer").addClass("col-12");
+            }
+            if ($("#show-sidebar i").hasClass("fa-bars")) {
+                $("#show-sidebar i").removeClass("fa-bars").addClass("fa-times");
+            } else {
+                $("#show-sidebar i").removeClass("fa-times").addClass("fa-bars");
+            }
+        });
+
+        //added hide sidebar on load page
+        if ($("#sidebar-container").hasClass("d-md-block")) {
+            $("#sidebar-container").removeClass("d-md-block");
+        }
+        else {
+            $("#sidebar-container").addClass("d-md-block");
+        }
+        if ($("#sidebar-container").hasClass("d-lg-block")) {
+            $("#sidebar-container").removeClass("d-lg-block");
+        }
+        else {
+            $("#sidebar-container").addClass("d-lg-block");
+        }
+        if ($("#sidebar-container").hasClass("d-xl-block")) {
+            $("#sidebar-container").removeClass("d-xl-block");
+        }
+        else {
+            $("#sidebar-container").addClass("d-xl-block");
+        }
+    </script>
+</body>
+</html>

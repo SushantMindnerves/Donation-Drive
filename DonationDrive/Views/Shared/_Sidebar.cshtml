@@ -1,0 +1,60 @@
+﻿@using DonationDrive.Models
+@{ UserInfo LoginDetails = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+<ul class="list-group sticky-top sticky-offset">
+   
+        @if (LoginDetails.RoleId == 0)
+        {
+            <a href="@Url.Action("Index", "Donate")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Donate" ? "active" : "")">
+                <i class="fa fa-home fa-fw mr-3"></i> Home
+            </a>
+        }
+   
+        @if (LoginDetails.RoleId == 1)
+        {
+            <li>
+                <a href="@Url.Action("Index", "Donate")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Donate" ? "active" : "")">
+                    <i class="fa fa-home fa-fw mr-3"></i> Home
+                </a>
+
+                <a href="@Url.Action("Index", "SurveyMST")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "SurveyMST" ? "active" : "")">
+                    <i class="fa fa-cogs fa-fw mr-3"></i> Survey Master
+                </a>
+
+                <a href="@Url.Action("EightyGUploadAllDocument", "EightyG")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "EightyGController" ? "active" : "")">
+                    <i class="fa fa-upload fa-fw mr-3"></i> 80G Certificate
+                </a>
+                <a href="@Url.Action("TenBEUploadAllDocument", "TenBE")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "BEController" ? "active" : "")">
+                    <i class="fa fa-upload fa-fw mr-3"></i> 10BE Upload
+                </a>
+            </li>
+            
+
+        <li>
+            <a href="#submenu1" data-toggle="collapse" aria-expanded="true" class="bg-dark list-group-item list-group-item-action flex-column align-items-start">
+                <div class="d-flex w-100 justify-content-start align-items-center">
+                    <span class="fa fa-money fa-fw mr-3"></span>
+                    <span class="menu-collapsed">Reports</span>
+                    <span class="submenu-icon ml-auto"></span>
+                </div>
+            </a>
+            <div id="submenu1" class="sidebar-submenu">
+
+                <a href="@Url.Action("Report", "CSR")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "CSR" ? "active" : "")">
+                    <i class="fa fa-list-alt fa-fw mr-3"></i> Donate Report
+                </a>
+
+                <a href="@Url.Action("SummaryReport", "CSR")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "CSR" ? "active" : "")">
+                    <i class="fa fa-list-alt fa-fw mr-3"></i> Summary Report
+                </a>
+
+                <a href="@Url.Action("BdayRPT", "CSR")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "CSR" ? "active" : "")">
+                    <i class="fa fa-list-alt fa-fw mr-3"></i> BDay Report
+                </a>
+                <a href="@Url.Action("AdaptionRPT", "CSR")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "CSR" ? "active" : "")">
+                    <i class="fa fa-list-alt fa-fw mr-3"></i> Adaption  Report
+                </a>
+            </div>
+        </li>
+
+    }
+    </ul>

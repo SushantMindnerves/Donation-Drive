@@ -1,0 +1,129 @@
+﻿
+@{
+    ViewBag.Title = "SummaryReport";
+}
+
+
+@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<CSRSummaryRptModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__DonateUser"]; }
+@{
+    ViewBag.Title = "Donate Report";
+}
+<style>
+
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+</style>
+
+
+<script src="~/Scripts/moment.js"></script>
+
+@*<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px;">
+    <a href="@System.Configuration.ConfigurationManager.AppSettings["Home"].ToString()" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff"><i class="fa fa-arrow-left"></i> Back</a>
+</div>*@
+
+
+<div style="margin-right:10px;">
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#CSRReport" aria-expanded="true" aria-controls="CSRReport">
+            <span class="heading">Summary Report</span>            
+        </div>
+        <div id="CSRReport" class="collapsed show">
+            <div class="card-body">
+                <div>
+                    @using (Html.BeginForm("ExportToExcelSummaryReport", "CSR", FormMethod.Get))
+                    {
+                        <div class="row">
+
+                            <div class="col-md-10"></div>
+                            <div class="col-md-1">
+                                <div class="form-group" style="margin-top:25px;">
+                                    <button type="submit" style="background: linear-gradient(286deg, rgba(8,132,184,1) 8%, rgba(21,142,163,1) 51%);" class="btn btn-right" id="exportToExcel" formaction='@Url.Action("ExportToExcelSummaryReport","CSR")' data-toggle="tooltip" title="Generate Excel Report"><i style="color:white; font-size:14px" class="fa fa-download">  Download Excel</i></button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-body">
+                    <table id="tblSummary" class="display" cellspacing="0" border="1">
+                        <thead>
+                            <tr>
+                                <th>Survey Name</th>
+                                <th>SurveyDescription</th>
+                                <th>Target Amount</th>
+                                <th>Collected Amount</th>
+                                <th>Financial Year</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.SurveyName</td>
+                                    <td>@item.SurveyDescription</td>
+                                    <td class="centertd">@item.TargetAmount</td>
+                                    <td class="centertd">@item.CollectedAmount</td>
+                                    <td class="centertd">@item.FinancialYear</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@Scripts.Render("~/bundles/jquery")
+<script>
+            $(document).ready(function () {
+                $("#tblSummary").DataTable();
+
+            });
+
+            @*$("#SurveyId").change(function () {
+                var SurveyId = $("#SurveyId").val();
+            $.ajax({
+                json: 'Get',
+                url: "@Url.Action("ReportBySurveyId", "CSR")",
+                datatype: "json",
+                data: { SurveyId },
+                async: true,
+                success: function (data) {
+                    myJsonData = data;
+                    populateDataTable(myJsonData);
+                }
+                });
+
+                function populateDataTable(data) {
+                    $('#tblSummary').DataTable().clear().draw();
+                    var length = Object.keys(data).length;
+                    if (length > 0) {
+                        for (var i = 0; i < length; i++) {
+
+                        $('#tblSummary').dataTable().fnAddData([
+                            data[i].EmpCode,
+                            data[i].EmpName,
+                            data[i].EmpEmail,
+                            data[i].SurveyName,
+                            moment(data[i].CreatedOn).format("DD-MMM-YYYY"),
+                            data[i].DonateAmount,
+                            data[i].TargetAmount,
+                            data[i].CollectedAmount
+                        ]);
+                    }
+                }
+                }
+
+        });*@
+
+</script>
+
+

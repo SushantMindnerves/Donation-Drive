@@ -1,0 +1,85 @@
+﻿@using System.Web.Optimization
+@using DonationDrive.Models
+@model IEnumerable<SurveyModel>
+@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["__SurveyUser"]; }
+@{
+
+    ViewBag.Title = "SurveyMST";
+}
+<style>
+    a:hover {
+        color: white;
+    }
+
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+</style>
+
+@*<div class="row" style="display: flex; justify-content: flex-end; align-items: center;margin-top:-40px;margin-right:10px;margin-left:50px">
+    <a href="@System.Configuration.ConfigurationManager.AppSettings["Home"].ToString()" class="btn btn-sm card-right-btn" style="background:#003b72 ;color:white; margin-right:15px;margin-left:10px;border-color:#fff;"><i class="fa fa-arrow-left"></i> Back</a>
+</div>*@
+
+
+<div style="margin-right:10px;">
+    <div class="card page-card marginbottom">
+        <div class="card-header" data-toggle="collapse" data-target="#CSRReport" aria-expanded="true" aria-controls="CSRReport">
+            <span class="heading">Survey Master</span>          
+            <a href="@Url.Action("Create","SurveyMST")" class="btn btn-sm card-right-btn" style=" border-color: white;"><i class="fa fa-plus-circle"></i> Add new Survey</a>
+        </div>
+        <div id="CSRReport" class="collapsed show">
+            <div class="card-body">
+
+                <div class="card-body">
+                    <table id="tblSurveyMaster" class="display" cellspacing="0" border="1" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th style="display:none">Survey Id</th>
+                                <th>Survey Name</th>
+                                <th>Survey Description</th>
+                                <th>Target Amount</th>
+                                <th>DonationType</th>
+                                <th>Created By</th>
+                                <th>Created On</th>
+                                <th>Active</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td style="display:none">@item.SurveyId</td>
+                                    <td>@item.SurveyName</td>
+                                    <td>@item.SurveyDescription</td>
+                                    <td class="centertd">@item.TargetAmount</td>
+                                    <td class="centertd">@(item.DonationType == false ? "" : "Regular")</td>
+                                    <td class="centertd">@item.CreatedBy</td>
+                                    <td class="centertd">@(item.CreatedOn == null ? "" : Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy"))</td>
+                                    <td class="centertd">@(item.IsActive == true ? "Active" : "Deactive")</td>
+                                    <td align="center"><a href="@Url.Action("Create","SurveyMST", new { SurveyId = item.SurveyId })" class="btn btn-sm btn-info" data-toggle="tooltip" title="Edit"><i class="fa fa-edit"></i></a>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@Scripts.Render("~/bundles/jquery")
+<script>
+    $(document).ready(function () {
+        $("#tblSurveyMaster").DataTable();
+    });
+</script>
+
+
+
